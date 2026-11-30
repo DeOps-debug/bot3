@@ -7,7 +7,8 @@ _STATE_PATH = None
 _STATE = None
 DEFAULT_STATE = {
     "money": 1200, "xp": 0, "level": 1, "food": 85, "water": 85,
-    "sleep": 90, "fun": 70, "health": 100, "buildings": [], "completed": [],\n    "hint_unlocked": false, "symbols_unlocked": false, "library_unlocked": false
+    "sleep": 90, "fun": 70, "health": 100, "buildings": [], "completed": [],
+    "hint_unlocked": False, "symbols_unlocked": False, "library_unlocked": False
 }
 LESSONS = [
  {"id":1,"title":"Первый запуск","topic":"print() и вывод текста","goal":"Выведи приветствие жителям своей будущей страны.","sample":"print('Добро пожаловать в цифровую республику!')\nprint('Python — мой главный инструмент.')","hint":"Используй print() для вывода двух строк.","check":"print"},
@@ -166,7 +167,8 @@ def buy_library():
     print("Справочник стандартных библиотек куплен за 150 монет:")
     print("math, random, json, statistics, collections, itertools, functools, re, string, textwrap, decimal, fractions, datetime, time, uuid, calendar, heapq, bisect")
     return True
-\ndef _safe_import(name, globals=None, locals=None, fromlist=(), level=0):
+
+def _safe_import(name, globals=None, locals=None, fromlist=(), level=0):
     allowed = {"math","random","json","statistics","collections","itertools","functools","re","string","textwrap","decimal","fractions","datetime","time","uuid","calendar","heapq","bisect"}
     if name.split(".")[0] not in allowed:
         raise ImportError("Библиотека '" + name.split(".")[0] + "' пока недоступна в учебной песочнице.")
