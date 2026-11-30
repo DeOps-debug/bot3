@@ -177,7 +177,7 @@ def buy_library():
     return True
 
 def _safe_import(name, globals=None, locals=None, fromlist=(), level=0):
-    allowed = {"math","random","json","statistics","collections","itertools","functools","re","string","textwrap","decimal","fractions","datetime","time","uuid","calendar","heapq","bisect"}
+    allowed = {"math","random","json","statistics","collections","itertools","functools","re","string","textwrap","decimal","fractions","datetime","uuid","calendar","heapq","bisect"}
     if name.split(".")[0] not in allowed:
         raise ImportError("Библиотека '" + name.split(".")[0] + "' пока недоступна в учебной песочнице.")
     return builtins.__import__(name, globals, locals, fromlist, level)
@@ -212,7 +212,8 @@ def run_code(code):
         output.append(sep.join(str(x) for x in args) + end)
     env = {"__builtins__":_safe_builtins(),"print":game_print,
            "eat":eat,"drink":drink,"sleep":sleep,"work":work,
-           "entertain":entertain,"build":build,"collect_income":collect_income,\n           "buy_hint":buy_hint,"buy_symbols":buy_symbols,"buy_library":buy_library,
+           "entertain":entertain,"build":build,"collect_income":collect_income,
+           "buy_hint":buy_hint,"buy_symbols":buy_symbols,"buy_library":buy_library,
            "status":status,"BUILDINGS":BUILDINGS}
     try:
         global _OUTPUT
