@@ -16,6 +16,40 @@ button{cursor:pointer}.primary{width:100%;background:linear-gradient(90deg,#087a
 
 <style>
 #worldPanel{padding:10px}#worldTop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.world-tools{display:flex;gap:6px;overflow-x:auto;padding:7px 0}.world-tools button,.region-btn{white-space:nowrap;background:#183650;color:#e8f5ff;border:1px solid #41627e;border-radius:9px;padding:9px 11px}.world-tools button.active,.region-btn.active{background:#087eae;border-color:#56d9ff}.world-viewport{height:min(64vh,560px);min-height:360px;background:#182b31;border:1px solid #52766a;border-radius:12px;overflow:hidden;position:relative;touch-action:none}#worldCanvas{display:block;width:100%;height:100%;touch-action:none}.world-hud{position:absolute;left:8px;top:8px;display:flex;gap:5px;flex-wrap:wrap;pointer-events:none}.world-hud span{background:#071526dc;border:1px solid #45617a;border-radius:7px;padding:5px 7px;font-size:11px}.world-bottom{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.world-bottom button{background:#183650;color:#e8f5ff;border:1px solid #41627e;border-radius:9px;padding:8px}.world-help{font-size:11px;color:#a8bfd3;margin-top:7px}.world-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:9px 0}.world-stat{background:#0b1c2d;border:1px solid #294965;border-radius:9px;padding:8px}.world-stat small{display:block;color:#9bb2c8;font-size:10px}.world-stat b{color:#ffd16b;font-size:16px}
+</style>
+<style>
+/* Full-screen city-builder layout */
+html,body{width:100%;height:100%;overflow:hidden;margin:0;padding:0;overscroll-behavior:none}
+body{padding:0!important;background:#142b31}
+header{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 8px);z-index:40;padding:8px 11px;border:1px solid #ffffff35;border-radius:13px;background:#071526dc;backdrop-filter:blur(10px);box-shadow:0 4px 18px #0005}
+.brand{font-size:15px}.sub{display:none}.stats{display:flex;gap:6px;margin-top:5px}.stat{padding:4px 8px;border-radius:8px;min-width:0}.stat small{font-size:8px}.stat b{font-size:12px}
+nav{position:fixed;z-index:45;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 8px);padding:6px;gap:5px;border:1px solid #ffffff35;border-radius:14px;background:#071526e8;backdrop-filter:blur(12px);box-shadow:0 4px 18px #0006;justify-content:space-around}
+nav button{padding:8px 10px;font-size:12px;flex:1}
+main{position:static;max-width:none;padding:0;margin:0}
+#city{position:static}
+#worldPanel{position:fixed;inset:0;z-index:10;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;pointer-events:none}
+#worldPanel>*{pointer-events:auto}
+#worldTop{position:absolute;z-index:12;top:calc(env(safe-area-inset-top) + 82px);left:12px;right:12px;margin:0;align-items:flex-start;pointer-events:none}
+#worldTop>*{background:#071526d9;border:1px solid #ffffff30;border-radius:9px;padding:6px 9px;backdrop-filter:blur(8px)}
+#worldTop h2{font-size:13px!important}
+#worldTop .muted{font-size:10px}
+#worldMoney{font-size:12px}
+.world-stats{display:none}
+.world-tools{position:absolute;z-index:13;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 66px);margin:0;padding:6px;gap:5px;border:1px solid #ffffff30;border-radius:12px;background:#071526dc;backdrop-filter:blur(10px)}
+.world-tools button{padding:9px 10px;font-size:11px}
+.world-viewport{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;border-radius:0;background:#477f9b}
+#worldCanvas{width:100%;height:100%;display:block}
+.world-hud{top:calc(env(safe-area-inset-top) + 133px);left:12px}
+.world-hud span{font-size:9px;padding:4px 6px}
+.world-bottom{position:absolute;z-index:14;right:10px;top:calc(env(safe-area-inset-top) + 82px);margin:0;display:flex;flex-direction:column;gap:5px}
+.world-bottom button{padding:8px 11px;background:#071526df;border-color:#ffffff45;box-shadow:0 2px 8px #0005}
+#nextRegion{font-size:10px}
+.world-help{position:absolute;z-index:13;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 121px);padding:5px 8px;border-radius:8px;background:#071526c9;font-size:10px;pointer-events:none}
+#city>.panel:not(#worldPanel){display:none}
+footer{display:none}
+#life,#learn,#shop{position:fixed;z-index:60;inset:0;overflow:auto;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 80px);background:#07111f}
+#life:not(.hidden),#learn:not(.hidden),#shop:not(.hidden){display:block}
+@media(min-width:700px){.world-tools{left:16px;right:auto;max-width:calc(100% - 32px)}.world-tools button{font-size:13px}#worldTop{left:16px;right:16px}.world-bottom{right:16px}}
 </style></head><body>
 <header><div class="brand">🐍 PYTHON <span>ПРЕЗИДЕНТ</span></div><div class="sub">Симулятор хакера • президента • строителя государства</div>
 <div class="stats"><div class="stat"><small>КАЗНА</small><b id="money">1 200 монет</b></div><div class="stat"><small>УРОВЕНЬ</small><b id="level">1</b></div><div class="stat"><small>ОПЫТ</small><b id="xp">0 XP</b></div></div></header>
