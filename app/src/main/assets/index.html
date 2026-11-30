@@ -78,9 +78,8 @@ const TYPES={
 const REGIONS=[{name:'Столица',type:'plain'},{name:'Северный край',type:'forest'},{name:'Южная долина',type:'desert'},{name:'Озёрный регион',type:'lake'}];
 let world=null,region=0,mode='inspect',selectedType='house',camera={x:36,y:36,z:1},canvas,ctx,drag=null,pointers=new Map(),pinchStart=0;
 function makeWorld(){let regions=[];for(let r=0;r<REGIONS.length;r++){let tiles={};for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++){let v=Math.sin(x*.19)*Math.cos(y*.15)+Math.sin((x+y)*.09);let terrain=REGIONS[r].type==='forest'?(v>.05?'forest':'grass'):REGIONS[r].type==='desert'?'sand':REGIONS[r].type==='lake'?(v>.65?'water':'grass'):(v>.8?'forest':'grass');tiles[x+','+y]={terrain,kind:'',level:0}}regions.push(tiles)}
-let t=regions[0];for(let q=25;q<48;q++){t[q+',35'].kind='road';t['35,'+q].kind='road'};[['34,34','house'],['36,34','shop'],['34,36','house'],['36,36','plant']].forEach(([k,v])=>{t[k].kind=v;t[k].level=1});
-return {regions,money:10000,population:24,tick:0,needs:{food:85,water:85,sleep:90,fun:70},created:Date.now()}}
-function loadWorld(){try{world=JSON.parse(localStorage.getItem('pp_city_mvp'))}catch(e){}if(!world||!world.regions||world.regions.length!==4)world=makeWorld();saveWorld()}
+return {regions,money:1000,population:0,tick:0,needs:{food:85,water:85,sleep:90,fun:70},created:Date.now()}}
+function loadWorld(){try{world=JSON.parse(localStorage.getItem('pp_city_mvp'))}catch(e){}if(!world||!world.regions||world.regions.length!==4)world=null;}
 function saveWorld(){try{localStorage.setItem('pp_city_mvp',JSON.stringify(world))}catch(e){}}
 function tiles(){return world.regions[region]}
 function toast(s){let el=$('toast');el.textContent=s;el.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display='none',2300)}
@@ -134,7 +133,7 @@ const LESSONS=[
 ];
 let lessonIndex=0;
 function selectLesson(i){lessonIndex=i;let l=LESSONS[i];$('lessonTitle').textContent='Урок '+(i+1)+'. '+l.title;$('lessonTopic').textContent=l.topic;$('lessonExplain').innerHTML=l.explain;$('lessonWords').innerHTML='<b>Слова и перевод:</b><br>'+l.words;$('lessonTask').textContent=l.task;$('code').value='';$('output').textContent='Здесь появится результат выполнения.';document.querySelectorAll('#lessonTabs button').forEach((b,j)=>b.classList.toggle('active',j===i))}
-function init(){loadWorld();canvas=$('map');ctx=canvas.getContext('2d');setupCanvas();buildChoices();updateHud();drawMap();$('lessonTabs').innerHTML=LESSONS.map((l,i)=>'<button data-lesson="'+i+'">'+(i+1)+'. '+l.title+'</button>').join('');document.querySelectorAll('#lessonTabs button').forEach(b=>b.onclick=()=>selectLesson(+b.dataset.lesson));selectLesson(0);setInterval(()=>{world.needs.food=Math.max(0,world.needs.food-1);world.needs.water=Math.max(0,world.needs.water-1);world.needs.sleep=Math.max(0,world.needs.sleep-1);world.needs.fun=Math.max(0,world.needs.fun-1);saveWorld();updateHud()},60000);setInterval(()=>{let m=metrics();if(m.made>=m.used&&m.made>0){world.money+=m.income;saveWorld();updateHud()}},60000)}
+function init(){loadWorld();canvas=$('map');ctx=canvas.getContext('2d');setupCanvas();buildChoices();if(world){updateHud();drawMap()}else{$('continueBtn').style.display='none'}$('lessonTabs').innerHTML=LESSONS.map((l,i)=>'<button data-lesson="'+i+'">'+(i+1)+'. '+l.title+'</button>').join('');document.querySelectorAll('#lessonTabs button').forEach(b=>b.onclick=()=>selectLesson(+b.dataset.lesson));selectLesson(0);setInterval(()=>{world.needs.food=Math.max(0,world.needs.food-1);world.needs.water=Math.max(0,world.needs.water-1);world.needs.sleep=Math.max(0,world.needs.sleep-1);world.needs.fun=Math.max(0,world.needs.fun-1);saveWorld();updateHud()},60000);setInterval(()=>{let m=metrics();if(m.made>=m.used&&m.made>0){world.money+=m.income;saveWorld();updateHud()}},60000)}
 init();
 
 function showMenuPanel(id){['menuHome','menuSettings','authorsPanel'].forEach(x=>$(x).style.display=x===id?'block':'none')}
