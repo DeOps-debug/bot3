@@ -7,7 +7,7 @@ _STATE_PATH = None
 _STATE = None
 DEFAULT_STATE = {
     "money": 1200, "xp": 0, "level": 1, "food": 85, "water": 85,
-    "sleep": 90, "fun": 70, "health": 100, "buildings": [], "completed": []
+    "sleep": 90, "fun": 70, "health": 100, "buildings": [], "completed": [],\n    "hint_unlocked": false, "symbols_unlocked": false, "library_unlocked": false
 }
 LESSONS = [
  {"id":1,"title":"Первый запуск","topic":"print() и вывод текста","goal":"Выведи приветствие жителям своей будущей страны.","sample":"print('Добро пожаловать в цифровую республику!')\nprint('Python — мой главный инструмент.')","hint":"Используй print() для вывода двух строк.","check":"print"},
@@ -126,7 +126,47 @@ def collect_income():
     print("Городские предприятия принесли", total, "монет.")
     return total
 
-def _safe_import(name, globals=None, locals=None, fromlist=(), level=0):
+
+def buy_hint():
+    if _STATE.get("hint_unlocked"):
+        print("Подсказка уже куплена. Она доступна в журнале урока.")
+        return True
+    if _STATE["money"] < 50:
+        print("Не хватает 50 монет на подсказку.")
+        return False
+    _STATE["money"] -= 50
+    _STATE["hint_unlocked"] = True
+    level = min(max(1, int(_STATE["level"])), len(LESSONS))
+    print("Подсказка куплена за 50 монет:")
+    print(LESSONS[level - 1]["hint"])
+    return True
+
+def buy_symbols():
+    if _STATE.get("symbols_unlocked"):
+        print("Справочник символов уже куплен.")
+        return True
+    if _STATE["money"] < 100:
+        print("Не хватает 100 монет на набор символов.")
+        return False
+    _STATE["money"] -= 100
+    _STATE["symbols_unlocked"] = True
+    print("Набор символов куплен за 100 монет:")
+    print("() [] {} : = + - * / // % ** == != > < >= <= # , . ' \\"")
+    return True
+
+def buy_library():
+    if _STATE.get("library_unlocked"):
+        print("Справочник библиотек уже куплен.")
+        return True
+    if _STATE["money"] < 150:
+        print("Не хватает 150 монет на справочник библиотек.")
+        return False
+    _STATE["money"] -= 150
+    _STATE["library_unlocked"] = True
+    print("Справочник стандартных библиотек куплен за 150 монет:")
+    print("math, random, json, statistics, collections, itertools, functools, re, string, textwrap, decimal, fractions, datetime, time, uuid, calendar, heapq, bisect")
+    return True
+\ndef _safe_import(name, globals=None, locals=None, fromlist=(), level=0):
     allowed = {"math","random","json","statistics","collections","itertools","functools","re","string","textwrap","decimal","fractions","datetime","time","uuid","calendar","heapq","bisect"}
     if name.split(".")[0] not in allowed:
         raise ImportError("Библиотека '" + name.split(".")[0] + "' пока недоступна в учебной песочнице.")
@@ -162,7 +202,7 @@ def run_code(code):
         output.append(sep.join(str(x) for x in args) + end)
     env = {"__builtins__":_safe_builtins(),"print":game_print,
            "eat":eat,"drink":drink,"sleep":sleep,"work":work,
-           "entertain":entertain,"build":build,"collect_income":collect_income,
+           "entertain":entertain,"build":build,"collect_income":collect_income,\n           "buy_hint":buy_hint,"buy_symbols":buy_symbols,"buy_library":buy_library,
            "status":status,"BUILDINGS":BUILDINGS}
     try:
         tree = ast.parse(code)
