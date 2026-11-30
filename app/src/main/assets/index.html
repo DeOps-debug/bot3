@@ -89,7 +89,7 @@ function closeSheets(){document.querySelectorAll('.sheet').forEach(x=>x.classLis
 function closePages(){document.querySelectorAll('.page').forEach(x=>x.classList.remove('open'))}
 function showPage(id){closeSheets();closePages();$(id).classList.add('open');document.querySelectorAll('.bottom button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));updateHud()}
 document.querySelectorAll('.bottom button').forEach(b=>b.addEventListener('click',()=>b.dataset.page?showPage(b.dataset.page):showSheet(b.dataset.sheet)));
-function choose(type){selectedType=type;mode='build';document.querySelectorAll('.choice').forEach(b=>b.classList.toggle('selected',b.dataset.type===type));toast('Выбрано: '+TYPES[type].name+'. Нажми на клетку — её координаты попадут в команду.')}
+function choose(type){selectedType=type;mode='build';showSheet('buildSheet');document.querySelectorAll('.choice').forEach(b=>b.classList.toggle('selected',b.dataset.type===type));toast('Выбрано: '+TYPES[type].name+'. Нажми на клетку — её координаты попадут в команду.')}
 function setMode(m){mode=m;closeSheets();toast(m==='bulldoze'?'Выбери здание для сноса':'Режим осмотра')}
 const BUILD_CATEGORIES=[{name:'Жилые дома',items:['house','apartment']},{name:'Коммерческие дома',items:['shop']},{name:'Социальные службы',items:['school','hospital','park']},{name:'Экстренные службы',items:['fire','police','ambulance']},{name:'Электроэнергия',items:['plant','wire']},{name:'Дороги',items:['road']},{name:'Бизнес',items:['factory','warehouse']}];
 const LOCKED={apartment:2,shop:2,park:2,school:3,hospital:4,fire:4,police:4,ambulance:5,plant:3,wire:3,factory:5,warehouse:4};let currentCategory=0;
