@@ -160,7 +160,7 @@ def buy_symbols():
     _STATE["money"] -= 100
     _STATE["symbols_unlocked"] = True
     _say("Набор символов куплен за 100 монет:")
-    _say("() [] {} : = + - * / // % ** == != > < >= <= # , . ' \\"")
+    _say("() [] {} : = + - * / // % ** == != > < >= <= # , . '")
     return True
 
 def buy_library():
