@@ -183,9 +183,15 @@ def _safe_import(name, globals=None, locals=None, fromlist=(), level=0):
     return builtins.__import__(name, globals, locals, fromlist, level)
 
 def _safe_builtins():
+    def safe_range(*args):
+        result = range(*args)
+        if len(result) > 10000:
+            raise ValueError("В одном цикле разрешено не более 10 000 шагов.")
+        return result
     names = ["print","len","range","enumerate","zip","sum","min","max","abs","round","sorted","reversed","any","all","int","float","str","bool","list","dict","set","tuple","type","isinstance","map","filter","chr","ord","format","divmod","pow","slice","Exception","ValueError","TypeError","IndexError","KeyError","ZeroDivisionError","RuntimeError"]
     safe = {n:getattr(builtins,n) for n in names}
     safe["__import__"] = _safe_import
+    safe["range"] = safe_range
     return safe
 
 def _has(tree, cls):
