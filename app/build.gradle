@@ -19,5 +19,5 @@ android {
     }
     kotlinOptions { jvmTarget = '17' }
 }
-python { version '3.11' }
+chaquopy { defaultConfig { version = '3.11' } }
 dependencies { implementation 'androidx.activity:activity:1.10.0' }
