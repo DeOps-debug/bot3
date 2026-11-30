@@ -2,12 +2,19 @@ import ast
 import builtins
 import json
 import os
+import sys as _sys
+import time as _time
 
 _STATE_PATH = None
 _STATE = None
+_OUTPUT = None
+
+def _say(*args):
+    if _OUTPUT is not None:
+        _OUTPUT.append(' '.join(str(x) for x in args) + '\n')
 DEFAULT_STATE = {
     "money": 1200, "xp": 0, "level": 1, "food": 85, "water": 85,
-    "sleep": 90, "fun": 70, "health": 100, "buildings": [], "completed": [],
+    "sleep": 90, "fun": 70, "work": 60, "health": 100, "buildings": [], "completed": [],
     "hint_unlocked": False, "symbols_unlocked": False, "library_unlocked": False
 }
 LESSONS = [
@@ -58,40 +65,40 @@ def status():
 
 def eat():
     if _STATE["money"] < 35:
-        print("Не хватает денег на еду.")
+        _say("Не хватает денег на еду.")
         return False
     _STATE["money"] -= 35
     _STATE["food"] = _clamp(_STATE["food"] + 35)
-    print("Президент поел. Еда +35, потрачено 35 монет.")
+    _say("Президент поел. Еда +35, потрачено 35 монет.")
     return True
 
 def drink():
     if _STATE["money"] < 15:
-        print("Не хватает денег на воду.")
+        _say("Не хватает денег на воду.")
         return False
     _STATE["money"] -= 15
     _STATE["water"] = _clamp(_STATE["water"] + 40)
-    print("Вода восстановлена. Потрачено 15 монет.")
+    _say("Вода восстановлена. Потрачено 15 монет.")
     return True
 
 def sleep():
     _STATE["sleep"] = _clamp(_STATE["sleep"] + 65)
     _STATE["health"] = _clamp(_STATE["health"] + 5)
-    print("Президент отдохнул.")
+    _say("Президент отдохнул.")
     return True
 
 def entertain():
     if _STATE["money"] < 50:
-        print("Не хватает денег на развлечения.")
+        _say("Не хватает денег на развлечения.")
         return False
     _STATE["money"] -= 50
     _STATE["fun"] = _clamp(_STATE["fun"] + 45)
-    print("Настроение восстановлено. Потрачено 50 монет.")
+    _say("Настроение восстановлено. Потрачено 50 монет.")
     return True
 
 def work():
     if min(_STATE["food"], _STATE["water"], _STATE["sleep"]) < 10:
-        print("Сначала восстанови еду, воду и сон.")
+        _say("Сначала восстанови еду, воду и сон.")
         return 0
     earned = 100 + len(_STATE["buildings"]) * 15 + int((_STATE["food"] + _STATE["water"] + _STATE["sleep"] + _STATE["fun"]) / 20)
     _STATE["money"] += earned
@@ -99,73 +106,74 @@ def work():
     _STATE["water"] = _clamp(_STATE["water"] - 10)
     _STATE["sleep"] = _clamp(_STATE["sleep"] - 12)
     _STATE["fun"] = _clamp(_STATE["fun"] - 5)
-    print("Рабочий день завершён. Заработано", earned, "монет.")
+    _STATE["work"] = _clamp(_STATE["work"] + 20)
+    _say("Рабочий день завершён. Заработано", earned, "монет.")
     return earned
 
 def build(kind):
     if kind not in BUILDINGS:
-        print("Неизвестное здание. Доступно: " + ", ".join(BUILDINGS.keys()))
+        _say("Неизвестное здание. Доступно: " + ", ".join(BUILDINGS.keys()))
         return False
     item = BUILDINGS[kind]
     if _STATE["money"] < item["cost"]:
-        print("Недостаточно денег. Нужно:", item["cost"])
+        _say("Недостаточно денег. Нужно:", item["cost"])
         return False
     if len(_STATE["buildings"]) >= 12:
-        print("Все участки заняты. Расширение появится в обновлении.")
+        _say("Все участки заняты. Расширение появится в обновлении.")
         return False
     _STATE["money"] -= item["cost"]
     _STATE["buildings"].append({"kind":kind, **item})
-    print("Построено:", item["name"], "| Цена:", item["cost"], "| Доход за цикл:", item["income"])
+    _say("Построено:", item["name"], "| Цена:", item["cost"], "| Доход за цикл:", item["income"])
     return True
 
 def collect_income():
     total = sum(b["income"] for b in _STATE["buildings"])
     if not total:
-        print("Пока нет зданий, приносящих доход.")
+        _say("Пока нет зданий, приносящих доход.")
         return 0
     _STATE["money"] += total
-    print("Городские предприятия принесли", total, "монет.")
+    _say("Городские предприятия принесли", total, "монет.")
     return total
 
 
 def buy_hint():
     if _STATE.get("hint_unlocked"):
-        print("Подсказка уже куплена. Она доступна в журнале урока.")
+        _say("Подсказка уже куплена. Она доступна в журнале урока.")
         return True
     if _STATE["money"] < 50:
-        print("Не хватает 50 монет на подсказку.")
+        _say("Не хватает 50 монет на подсказку.")
         return False
     _STATE["money"] -= 50
     _STATE["hint_unlocked"] = True
     level = min(max(1, int(_STATE["level"])), len(LESSONS))
-    print("Подсказка куплена за 50 монет:")
-    print(LESSONS[level - 1]["hint"])
+    _say("Подсказка куплена за 50 монет:")
+    _say(LESSONS[level - 1]["hint"])
     return True
 
 def buy_symbols():
     if _STATE.get("symbols_unlocked"):
-        print("Справочник символов уже куплен.")
+        _say("Справочник символов уже куплен.")
         return True
     if _STATE["money"] < 100:
-        print("Не хватает 100 монет на набор символов.")
+        _say("Не хватает 100 монет на набор символов.")
         return False
     _STATE["money"] -= 100
     _STATE["symbols_unlocked"] = True
-    print("Набор символов куплен за 100 монет:")
-    print("() [] {} : = + - * / // % ** == != > < >= <= # , . ' \\"")
+    _say("Набор символов куплен за 100 монет:")
+    _say("() [] {} : = + - * / // % ** == != > < >= <= # , . ' \\"")
     return True
 
 def buy_library():
     if _STATE.get("library_unlocked"):
-        print("Справочник библиотек уже куплен.")
+        _say("Справочник библиотек уже куплен.")
         return True
     if _STATE["money"] < 150:
-        print("Не хватает 150 монет на справочник библиотек.")
+        _say("Не хватает 150 монет на справочник библиотек.")
         return False
     _STATE["money"] -= 150
     _STATE["library_unlocked"] = True
-    print("Справочник стандартных библиотек куплен за 150 монет:")
-    print("math, random, json, statistics, collections, itertools, functools, re, string, textwrap, decimal, fractions, datetime, time, uuid, calendar, heapq, bisect")
+    _say("Справочник стандартных библиотек куплен за 150 монет:")
+    _say("math, random, json, statistics, collections, itertools, functools, re, string, textwrap, decimal, fractions, datetime, time, uuid, calendar, heapq, bisect")
     return True
 
 def _safe_import(name, globals=None, locals=None, fromlist=(), level=0):
@@ -207,8 +215,27 @@ def run_code(code):
            "entertain":entertain,"build":build,"collect_income":collect_income,\n           "buy_hint":buy_hint,"buy_symbols":buy_symbols,"buy_library":buy_library,
            "status":status,"BUILDINGS":BUILDINGS}
     try:
+        global _OUTPUT
+        if len(code) > 12000:
+            raise ValueError("Слишком длинная программа. Максимум — 12000 символов.")
         tree = ast.parse(code)
-        exec(compile(tree, "<player-code>", "exec"), env, env)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Attribute) and node.attr.startswith("__"):
+                raise ValueError("Доступ к служебным атрибутам Python запрещён.")
+            if isinstance(node, ast.Name) and node.id.startswith("__"):
+                raise ValueError("Служебные имена Python запрещены.")
+        deadline = _time.monotonic() + 3.0
+        def _timeout_trace(frame, event, arg):
+            if _time.monotonic() > deadline:
+                raise TimeoutError("Превышено время выполнения: 3 секунды.")
+            return _timeout_trace
+        _OUTPUT = output
+        _sys.settrace(_timeout_trace)
+        try:
+            exec(compile(tree, "<player-code>", "exec"), env, env)
+        finally:
+            _sys.settrace(None)
+            _OUTPUT = None
         current = int(_STATE.get("level",1))
         passed = current <= len(LESSONS) and _mission_passes(current,tree)
         if passed and current not in _STATE["completed"]:
@@ -221,11 +248,14 @@ def run_code(code):
             output.append("\n[УРОВЕНЬ ПРОЙДЕН] +" + str(reward) + " монет, +" + str(gained_xp) + " XP. Следующий уровень открыт!\n")
         elif not passed:
             output.append("\n[ЗАДАНИЕ НЕ ЗАВЕРШЕНО] Код запустился, но нужная конструкция ещё не найдена.\n")
-        for key in ("food","water","sleep","fun"):
+        for key in ("food","water","sleep","fun","work"):
             _STATE[key] = _clamp(_STATE[key]-1)
         _save()
         return json.dumps({"ok":True,"output":"".join(output),"state":_STATE,"passed":passed},ensure_ascii=False)
     except Exception as exc:
+        _sys.settrace(None)
+        _OUTPUT = None
+        _save()
         return json.dumps({"ok":False,"output":"".join(output),"error":type(exc).__name__+": "+str(exc),"state":_STATE},ensure_ascii=False)
 
 def get_state_json():
