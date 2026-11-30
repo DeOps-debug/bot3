@@ -13,7 +13,7 @@ def _say(*args):
     if _OUTPUT is not None:
         _OUTPUT.append(' '.join(str(x) for x in args) + '\n')
 DEFAULT_STATE = {
-    "money": 1200, "xp": 0, "level": 1, "food": 85, "water": 85,
+    "money": 1200, "xp": 0, "level": 1, "player_level": 1, "food": 85, "water": 85,
     "sleep": 90, "fun": 70, "work": 60, "health": 100, "buildings": [], "completed": [],
     "hint_unlocked": False, "symbols_unlocked": False, "library_unlocked": False
 }
@@ -251,6 +251,7 @@ def run_code(code):
             gained_xp = 100 + current * 30
             _STATE["money"] += reward
             _STATE["xp"] += gained_xp
+            _STATE["player_level"] = 1 + (_STATE["xp"] // 500)
             _STATE["level"] = min(len(LESSONS),current+1)
             output.append("\n[УРОВЕНЬ ПРОЙДЕН] +" + str(reward) + " монет, +" + str(gained_xp) + " XP. Следующий уровень открыт!\n")
         elif not passed:
